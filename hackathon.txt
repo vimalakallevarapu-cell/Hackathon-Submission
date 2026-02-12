@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Music Player</title>
+    <style>
+        body {
+            background: #121212;
+            color: white;
+            font-family: Arial;
+            text-align: center;
+        }
+
+        .player {
+            width: 350px;
+            margin: 40px auto;
+            padding: 20px;
+            background: #1e1e1e;
+            border-radius: 10px;
+        }
+
+        h2 {
+            margin-bottom: 10px;
+        }
+
+        .controls button {
+            padding: 8px 12px;
+            margin: 5px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        #progress {
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        #playlist {
+            margin-top: 20px;
+            text-align: left;
+        }
+
+        #playlist li {
+            padding: 5px;
+            cursor: pointer;
+        }
+
+        #playlist li:hover {
+            background: #333;
+        }
+
+        input[type="range"] {
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+
+<div class="player">
+    <h2>My Music Player</h2>
+
+    <h3 id="title">Song Title</h3>
+
+    <audio id="audio"></audio>
+
+    <div class="controls">
+        <button onclick="prevSong()">⏮</button>
+        <button onclick="playPause()">▶ / ⏸</button>
+        <button onclick="nextSong()">⏭</button>
+    </div>
+
+    <!-- Progress Bar -->
+    <input type="range" id="progress" value="0">
+
+    <!-- Volume -->
+    <p>Volume</p>
+    <input type="range" id="volume" min="0" max="1" step="0.01" value="1">
+
+    <!-- Playlist -->
+    <ul id="playlist"></ul>
+
+</div>
+
+<script>
+let songs = [
+    {
+        title: "SoundHelix Song 1",
+        src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+    },
+    {
+        title: "SoundHelix Song 2",
+        src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3"
+    },
+    {
+        title: "SoundHelix Song 3",
+        src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3"
+    }
+];
+
+let audio = document.getElementById("audio");
+let title = document.getElementById("title");
+let progress = document.getElementById("progress");
+let volume = document.getElementById("volume");
+let playlist = document.getElementById("playlist");
+
+let currentSong = 0;
+
+// Load song
+function loadSong(index) {
+    audio.src = songs[index].src;
+    title.innerText = songs[index].title;
+}
+
+loadSong(currentSong);
+
+// Play / Pause
+function playPause() {
+    if (audio.paused) {
+        audio.play();
+    } else {
+        audio.pause();
+    }
+}
+
+// Next Song
+function nextSong() {
+    currentSong++;
+    if (currentSong >= songs.length) {
+        currentSong = 0;
+    }
+    loadSong(currentSong);
+    audio.play();
+}
+
+// Previous Song
+function prevSong() {
+    currentSong--;
+    if (currentSong < 0) {
+        currentSong = songs.length - 1;
+    }
+    loadSong(currentSong);
+    audio.play();
+}
+
+// Auto Next When Song Ends
+audio.addEventListener("ended", nextSong);
+
+// Update Progress Bar
+audio.addEventListener("timeupdate", function() {
+    let percent = (audio.currentTime / audio.duration) * 100;
+    progress.value = percent;
+});
+
+// Seek Song
+progress.addEventListener("input", function() {
+    audio.currentTime = (progress.value / 100) * audio.duration;
+});
+
+// Volume Control
+volume.addEventListener("input", function() {
+    audio.volume = volume.value;
+});
+
+// Create Playlist
+songs.forEach((song, index) => {
+    let li = document.createElement("li");
+    li.innerText = song.title;
+    li.addEventListener("click", () => {
+        currentSong = index;
+        loadSong(currentSong);
+        audio.play();
+    });
+    playlist.appendChild(li);
+});
+</script>
+
+</body>
+</html>
